@@ -71,6 +71,7 @@ class QueryBuilder
             foreach ($attributes as $key => $value) {
                 $instance->$key = $value;
             }
+            $instance->setExists(true);
             return $instance;
         }, $results);
     }

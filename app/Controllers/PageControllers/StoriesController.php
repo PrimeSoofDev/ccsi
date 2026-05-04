@@ -3,6 +3,7 @@
 namespace App\Controllers\PageControllers;
 
 use App\Core\BaseController;
+use App\Models\Blog;
 
 class StoriesController extends BaseController
 {
@@ -11,43 +12,31 @@ class StoriesController extends BaseController
      */
     public function index($request, $params)
     {
+        // Fetch all published stories, ordered by published date
+        $allStories = Blog::where('status', '=', 'published')
+            ->orderBy('published_at', 'DESC')
+            ->get();
+
+        // Convert models to arrays for the view
+        $stories = array_map(function($story) {
+            return [
+                'title' => $story->title,
+                'excerpt' => $story->excerpt,
+                'image' => $story->featured_image_url,
+                'category' => $story->category ?? 'Success Stories', // Default category if not set
+                'date' => date('M j, Y', strtotime($story->published_at)),
+                'slug' => $story->slug
+            ];
+        }, $allStories);
+
+        // Separate featured story (latest) and the rest
+        $featuredStory = !empty($stories) ? array_shift($stories) : null;
+
         return $this->view('pages.stories', [
             'title' => 'Our Stories | CCSI',
             'categories' => ['All', 'Success Stories', 'Updates', 'Events', 'Advocacy'],
-            'featured_story' => [
-                'title' => 'A New Beginning for Amara',
-                'excerpt' => 'How community support transformed the life of a 7-year-old girl in Port Harcourt through education and healthcare.',
-                'image' => 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1200&q=80',
-                'category' => 'Success Stories',
-                'date' => 'May 1, 2026',
-                'slug' => 'amara-new-beginning'
-            ],
-            'stories' => [
-                [
-                    'title' => 'Back to School: Rivers State Initiative',
-                    'excerpt' => 'Our latest education drive has successfully enrolled 50 children back into public schools...',
-                    'image' => 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=800&q=80',
-                    'category' => 'Updates',
-                    'date' => 'April 25, 2026',
-                    'slug' => 'back-to-school-rivers'
-                ],
-                [
-                    'title' => 'Building Resilience: Tunde\'s Journey',
-                    'excerpt' => 'Tunde came to us with nothing but hope. Today, he is the top of his class and a champion for child rights...',
-                    'image' => 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=800&q=80',
-                    'category' => 'Success Stories',
-                    'date' => 'April 18, 2026',
-                    'slug' => 'tunde-journey'
-                ],
-                [
-                    'title' => 'Community Workshop Highlights',
-                    'excerpt' => 'Highlights from our recent workshop on child protection laws in Port Harcourt...',
-                    'image' => 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80',
-                    'category' => 'Events',
-                    'date' => 'April 10, 2026',
-                    'slug' => 'community-workshop'
-                ]
-            ],
+            'featured_story' => $featuredStory,
+            'stories' => $stories,
             'gallery' => [
                 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c',
                 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9',
@@ -64,8 +53,23 @@ class StoriesController extends BaseController
      */
     public function show($request, $params)
     {
+        $story = Blog::where('slug', '=', $params['slug'])->first();
+
+        if (!$story) {
+            // Handle not found
+            return $this->view('errors.404', ['title' => 'Story Not Found']);
+        }
+
+        // Fetch 2 other stories for the "More Stories" section
+        $moreStories = Blog::where('status', '=', 'published')
+            ->where('id', '!=', $story->id)
+            ->limit(2)
+            ->get();
+
         return $this->view('pages.story-detail', [
-            'slug' => $params['slug']
+            'story' => $story,
+            'more_stories' => $moreStories,
+            'title' => $story->title . ' | CCSI'
         ]);
     }
 }

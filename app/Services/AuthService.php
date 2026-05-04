@@ -17,10 +17,11 @@ class AuthService
      */
     public function user()
     {
-        return new class {
-            public $id = 1;
-            public function can($permission) { return true; }
-        };
+        if (!$this->check()) {
+            return null;
+        }
+
+        return \App\Models\User::find($_SESSION['user_id']);
     }
 
     /**

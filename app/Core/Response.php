@@ -69,4 +69,21 @@ class Response
     {
         return $this->statusCode;
     }
+
+    /**
+     * Send the response to the client
+     */
+    public function send(): void
+    {
+        // Set status code
+        http_response_code($this->statusCode);
+        
+        // Set headers
+        foreach ($this->headers as $name => $value) {
+            header("{$name}: {$value}");
+        }
+        
+        // Output body
+        echo $this->body;
+    }
 }

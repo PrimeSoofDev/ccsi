@@ -5,6 +5,10 @@ namespace App\Core;
 use App\Core\Router;
 use App\Core\Container;
 use App\Middleware\Middleware;
+use App\Services\AuthService;
+use App\Services\DonationService;
+use App\Services\NotificationService;
+use App\Services\FileUploadService;
 
 /**
  * Application Bootstrap Class

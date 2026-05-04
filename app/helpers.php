@@ -23,7 +23,20 @@ if (!function_exists('url')) {
     function url($path = '') {
         $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http';
         $host = $_SERVER['HTTP_HOST'];
-        $base = str_replace('/public', '', dirname($_SERVER['SCRIPT_NAME']));
+        
+        // Calculate the base directory of the project
+        $scriptName = $_SERVER['SCRIPT_NAME']; // e.g., /ccsi/public/index.php
+        $base = dirname($scriptName); // e.g., /ccsi/public
+        
+        // If the path already contains /public/ and the base also does, we might have a double public.
+        // But the most robust way is to just use the base as it is.
+        $base = rtrim($base, '/\\');
+        
+        // Ensure that if we are linking to a public asset, we don't duplicate 'public'
+        if (str_starts_with(ltrim($path, '/'), 'public/') && str_ends_with($base, '/public')) {
+            $base = str_replace('/public', '', $base);
+        }
+
         return $protocol . '://' . $host . $base . '/' . ltrim($path, '/');
     }
 }
@@ -106,5 +119,17 @@ if (!function_exists('validator')) {
                 return true;
             }
         };
+    }
+}
+
+if (!function_exists('str_starts_with')) {
+    function str_starts_with($haystack, $needle) {
+        return (string)$needle !== '' && strncmp($haystack, $needle, strlen($needle)) === 0;
+    }
+}
+
+if (!function_exists('str_ends_with')) {
+    function str_ends_with($haystack, $needle) {
+        return $needle !== '' && substr($haystack, -strlen($needle)) === $needle;
     }
 }

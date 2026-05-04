@@ -46,7 +46,32 @@
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
                 
                 <!-- Left: List -->
-                <div class="lg:col-span-2 space-y-8">
+                <div class="lg:col-span-2 space-y-8" x-data="{ 
+                    booking: false,
+                    registrations: <?php echo json_encode($user_registrations); ?>,
+                    bookEvent(id) {
+                        if(this.booking) return;
+                        this.booking = true;
+                        fetch('<?php echo url('events/'); ?>' + id + '/register', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' }
+                        })
+                        .then(res => res.json())
+                        .then(data => {
+                            this.booking = false;
+                            if(data.status === 'success') {
+                                this.registrations.push(parseInt(id));
+                                alert(data.message);
+                            } else {
+                                alert(data.message);
+                            }
+                        })
+                        .catch(() => {
+                            this.booking = false;
+                            alert('Something went wrong.');
+                        });
+                    }
+                }">
                     <h3 class="text-2xl font-bold text-slate-900 mb-8">Upcoming Schedule</h3>
                     
                     <?php if (empty($upcoming) && !$featured_event): ?>
@@ -69,7 +94,22 @@
                                 <h4 class="text-xl font-bold text-slate-900 mb-2 group-hover:text-rose-600 transition-colors"><?php echo $event->name; ?></h4>
                                 <span class="inline-block px-3 py-1 bg-green-100 text-green-700 rounded-lg text-[10px] font-bold uppercase"><?php echo $event->status; ?></span>
                             </div>
-                            <a href="<?php echo url('events/' . $event->slug); ?>" class="w-full md:w-auto text-center border-2 border-slate-100 px-6 py-3 rounded-xl font-bold text-slate-600 hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-all">Details</a>
+                            <div class="flex items-center space-x-3">
+                                <?php if (auth()->check()): ?>
+                                    <template x-if="registrations.includes(<?php echo $event->id; ?>)">
+                                        <span class="bg-indigo-50 text-indigo-600 px-6 py-3 rounded-xl font-bold text-sm border border-indigo-100">Registered</span>
+                                    </template>
+                                    <template x-if="!registrations.includes(<?php echo $event->id; ?>)">
+                                        <button @click="bookEvent(<?php echo $event->id; ?>)" 
+                                                class="bg-slate-900 text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-rose-600 transition-all flex items-center space-x-2">
+                                            <span x-show="!booking">Book Now</span>
+                                            <svg x-show="booking" class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                                        </button>
+                                    </template>
+                                <?php else: ?>
+                                    <a href="<?php echo url('events/' . $event->slug); ?>" class="w-full md:w-auto text-center border-2 border-slate-100 px-6 py-3 rounded-xl font-bold text-slate-600 hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-all">Details</a>
+                                <?php endif; ?>
+                            </div>
                         </div>
                     <?php endforeach; ?>
                 </div>
@@ -101,33 +141,81 @@
                         </div>
                     </div>
 
-                    <!-- Registration Form Card -->
-                    <div class="bg-rose-600 p-8 rounded-[2.5rem] text-white shadow-2xl" id="register" x-data="{ registered: false }">
-                        <div x-show="!registered">
-                            <h4 class="text-xl font-bold mb-6">Quick Registration</h4>
-                            <form @submit.prevent="registered = true" class="space-y-4">
-                                <input type="text" placeholder="Full Name" required class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-sm placeholder-white/50 focus:bg-white/20 outline-none">
-                                <input type="email" placeholder="Email Address" required class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-sm placeholder-white/50 focus:bg-white/20 outline-none">
-                                <select class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-sm focus:bg-white/20 outline-none text-white/70">
-                                    <option class="text-slate-900">Select Event</option>
-                                    <?php if ($featured_event): ?>
-                                        <option class="text-slate-900"><?php echo $featured_event->name; ?></option>
-                                    <?php endif; ?>
-                                    <?php foreach ($upcoming as $e): ?>
-                                        <option class="text-slate-900"><?php echo $e->name; ?></option>
-                                    <?php endforeach; ?>
-                                </select>
-                                <button type="submit" class="w-full bg-white text-rose-600 font-bold py-4 rounded-xl hover:bg-rose-50 transition-all shadow-lg btn-premium">Confirm My Spot</button>
-                            </form>
+                    <!-- Registration Form Card (Conditional) -->
+                    <?php if (auth()->check()): ?>
+                        <div class="bg-slate-900 p-10 rounded-[2.5rem] text-white shadow-2xl relative overflow-hidden group">
+                            <div class="absolute -top-12 -right-12 w-48 h-48 bg-rose-600 rounded-full opacity-20 blur-3xl group-hover:scale-125 transition-transform duration-700"></div>
+                            <h4 class="text-2xl font-bold mb-4 relative z-10">Welcome Back!</h4>
+                            <p class="text-slate-400 text-sm mb-8 relative z-10 leading-relaxed">You are logged in. You can now book any event with a single click. Your registrations will appear in your donor dashboard.</p>
+                            <a href="<?php echo url('dashboard/donor'); ?>" class="block w-full bg-white text-slate-900 text-center py-4 rounded-2xl font-bold hover:bg-slate-50 transition-all relative z-10 shadow-xl">Go to Dashboard</a>
                         </div>
-                        <div x-show="registered" x-transition class="text-center py-6">
-                            <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                    <?php else: ?>
+                        <div class="bg-rose-600 p-8 rounded-[2.5rem] text-white shadow-2xl" id="register" 
+                             x-data="{ 
+                                registered: false, 
+                                loading: false, 
+                                message: '',
+                                selectedEvent: '',
+                                submitQuickReg() {
+                                    if(!this.selectedEvent) return alert('Please select an event');
+                                    this.loading = true;
+                                    fetch('<?php echo url('events/'); ?>' + this.selectedEvent + '/register', {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' }
+                                    })
+                                    .then(res => res.json())
+                                    .then(data => {
+                                        this.loading = false;
+                                        this.message = data.message;
+                                        if(data.status === 'success') {
+                                            this.registered = true;
+                                        } else {
+                                            alert(data.message);
+                                        }
+                                    })
+                                    .catch(() => {
+                                        this.loading = false;
+                                        alert('Something went wrong.');
+                                    });
+                                }
+                             }">
+                            <div x-show="!registered">
+                                <h4 class="text-xl font-bold mb-6">Quick Registration</h4>
+                                <form @submit.prevent="submitQuickReg" class="space-y-4">
+                                    <input type="text" placeholder="Full Name" required class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-sm placeholder-white/50 focus:bg-white/20 outline-none">
+                                    <input type="email" placeholder="Email Address" required class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-sm placeholder-white/50 focus:bg-white/20 outline-none">
+                                    <select x-model="selectedEvent" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-sm focus:bg-white/20 outline-none text-white">
+                                        <option value="" class="text-slate-900">Select Event</option>
+                                        <?php if ($featured_event): ?>
+                                            <option value="<?php echo $featured_event->id; ?>" class="text-slate-900"><?php echo $featured_event->name; ?></option>
+                                        <?php endif; ?>
+                                        <?php foreach ($upcoming as $e): ?>
+                                            <option value="<?php echo $e->id; ?>" class="text-slate-900"><?php echo $e->name; ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <button type="submit" 
+                                            :disabled="loading"
+                                            class="w-full bg-white text-rose-600 font-bold py-4 rounded-xl hover:bg-rose-50 transition-all shadow-lg btn-premium flex items-center justify-center">
+                                        <span x-show="!loading">Confirm My Spot</span>
+                                        <span x-show="loading" class="flex items-center">
+                                            <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-rose-600" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                                            ...
+                                        </span>
+                                    </button>
+                                </form>
+                                <p class="mt-4 text-[10px] text-center text-rose-100">
+                                    Please <a href="<?php echo url('login'); ?>" class="text-white font-bold underline">Login</a> to register faster.
+                                </p>
                             </div>
-                            <h5 class="text-lg font-bold">You're Registered!</h5>
-                            <p class="text-xs text-rose-100 mt-2">Check your email for the invitation card.</p>
+                            <div x-show="registered" x-transition class="text-center py-6">
+                                <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                </div>
+                                <h5 class="text-lg font-bold">You're Registered!</h5>
+                                <p class="text-xs text-rose-100 mt-2" x-text="message"></p>
+                            </div>
                         </div>
-                    </div>
+                    <?php endif; ?>
                 </div>
 
             </div>

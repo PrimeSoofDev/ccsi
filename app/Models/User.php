@@ -32,6 +32,7 @@ class User extends BaseModel
         'avatar_url',
         'address',
         'is_active',
+        'role',
     ];
 
     protected array $hidden = [

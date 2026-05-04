@@ -10,3 +10,10 @@
 !/public/assets/uploads/.gitignore
 .phpunit.result.cache
 /node_modules/
+/scratch/
+/*.php
+!/public/index.php
+/public/uploads/
+.DS_Store
+.idea/
+.vscode/

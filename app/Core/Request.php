@@ -25,7 +25,7 @@ class Request
         array $cookies,
         array $server
     ) {
-        $this->method = strtoupper($method);
+        $this->method = strtoupper($post['_method'] ?? $method);
         $this->path = $path;
         $this->query = $query;
         $this->post = $post;

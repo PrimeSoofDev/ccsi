@@ -83,7 +83,9 @@ abstract class BaseController
     protected function requireAuth(): void
     {
         if (!auth()->check()) {
-            abort(401);
+            $this->flash('error', 'Please log in to access this page.');
+            $this->redirect('login')->send();
+            exit;
         }
     }
 

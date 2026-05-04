@@ -9,7 +9,6 @@ trait HasRoles
      */
     public function hasRole(string $role): bool
     {
-        // Placeholder for RBAC logic
-        return true;
+        return $this->role === $role;
     }
 }

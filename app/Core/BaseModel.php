@@ -126,33 +126,39 @@ abstract class BaseModel
             }
         }
 
-        if ($this->exists) {
-            // Update
-            $query = "UPDATE {$this->getTable()} SET ";
-            $updates = [];
-            foreach ($this->attributes as $key => $value) {
-                if ($key !== 'id') {
-                    $updates[] = "{$key} = ?";
+        try {
+            if ($this->exists) {
+                // Update
+                $query = "UPDATE {$this->getTable()} SET ";
+                $updates = [];
+                $values = [];
+                foreach ($this->attributes as $key => $value) {
+                    if ($key !== 'id') {
+                        $updates[] = "{$key} = ?";
+                        $values[] = $value;
+                    }
                 }
+                $query .= implode(', ', $updates);
+                $query .= " WHERE id = ?";
+                
+                $stmt = static::db()->getPdo()->prepare($query);
+                $id = $this->attributes['id'];
+                $stmt->execute([...$values, $id]);
+            } else {
+                // Insert
+                $columns = implode(', ', array_keys($this->attributes));
+                $placeholders = implode(', ', array_fill(0, count($this->attributes), '?'));
+                $query = "INSERT INTO {$this->getTable()} ({$columns}) VALUES ({$placeholders})";
+                
+                $stmt = static::db()->getPdo()->prepare($query);
+                $stmt->execute(array_values($this->attributes));
+                
+                $this->attributes['id'] = static::db()->getPdo()->lastInsertId();
+                $this->exists = true;
             }
-            $query .= implode(', ', $updates);
-            $query .= " WHERE id = ?";
-            
-            $stmt = static::db()->getPdo()->prepare($query);
-            $values = array_values($this->attributes);
-            $id = $this->attributes['id'];
-            $stmt->execute([...$values, $id]);
-        } else {
-            // Insert
-            $columns = implode(', ', array_keys($this->attributes));
-            $placeholders = implode(', ', array_fill(0, count($this->attributes), '?'));
-            $query = "INSERT INTO {$this->getTable()} ({$columns}) VALUES ({$placeholders})";
-            
-            $stmt = static::db()->getPdo()->prepare($query);
-            $stmt->execute(array_values($this->attributes));
-            
-            $this->attributes['id'] = static::db()->getPdo()->lastInsertId();
-            $this->exists = true;
+        } catch (\PDOException $e) {
+            // Re-throw as standard exception with more detail
+            throw new \Exception("Database Error [{$this->getTable()}]: " . $e->getMessage());
         }
 
         return true;
@@ -218,5 +224,13 @@ abstract class BaseModel
     public function toJson(): string
     {
         return json_encode($this->toArray());
+    }
+
+    /**
+     * Set existence state
+     */
+    public function setExists(bool $exists): void
+    {
+        $this->exists = $exists;
     }
 }

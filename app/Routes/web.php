@@ -62,8 +62,13 @@ $router->post('/password-reset', 'AuthControllers\\PasswordController@store');
 // PROTECTED ROUTES - REQUIRE AUTHENTICATION
 // ============================================
 
-// Donor Dashboard
+// Donor Dashboard & Profile
 $router->get('/dashboard/donor', 'DashboardControllers\\DonorDashboardController@index');
+$router->get('/profile/edit', 'DashboardControllers\\ProfileController@edit');
+$router->post('/profile/update', 'DashboardControllers\\ProfileController@update');
+$router->get('/settings', 'DashboardControllers\\SettingsController@index');
+$router->post('/settings/password', 'DashboardControllers\\SettingsController@updatePassword');
+
 $router->get('/donation/history', 'Donation\\DonationController@dashboard');
 $router->get('/donation/{id}/receipt', 'Donation\\DonationController@receipt');
 
@@ -74,13 +79,13 @@ $router->get('/volunteer/assignments', 'Volunteer\\AssignmentController@index');
 $router->post('/volunteer/log-hours', 'Volunteer\\HoursController@store');
 
 // Event Registration
-$router->post('/events/{id}/register', 'Event\\EventsController@register');
+$router->post('/events/{id}/register', 'PageControllers\\EventsController@register');
 
 // ============================================
 // ADMIN ROUTES - REQUIRE ADMIN ROLE
 // ============================================
 
-$router->get('/admin/dashboard', 'DashboardControllers\\AdminDashboardController@index');
+$router->get('/dashboard/admin', 'DashboardControllers\\AdminDashboardController@index');
 
 // User Management
 $router->get('/admin/users', 'Admin\\UserManagementController@index');
@@ -88,7 +93,10 @@ $router->get('/admin/users/create', 'Admin\\UserManagementController@create');
 $router->post('/admin/users', 'Admin\\UserManagementController@store');
 $router->get('/admin/users/{id}/edit', 'Admin\\UserManagementController@edit');
 $router->put('/admin/users/{id}', 'Admin\\UserManagementController@update');
-$router->delete('/admin/users/{id}', 'Admin\\UserManagementController@destroy');
+$router->post('/admin/users/{id}/block', 'Admin\\UserManagementController@block');
+$router->post('/admin/users/{id}/ban', 'Admin\\UserManagementController@ban');
+$router->post('/admin/users/{id}/activate', 'Admin\\UserManagementController@activate');
+$router->post('/admin/users/{id}/delete', 'Admin\\UserManagementController@destroy');
 
 // Role Management
 $router->get('/admin/roles', 'Admin\\RoleController@index');
@@ -104,15 +112,20 @@ $router->post('/admin/children/{id}/cases', 'Admin\\ChildMgmtController@storeCas
 $router->get('/admin/volunteers', 'Admin\\VolunteerMgmtController@index');
 $router->get('/admin/volunteers/{id}', 'Admin\\VolunteerMgmtController@show');
 $router->put('/admin/volunteers/{id}/verify', 'Admin\\VolunteerMgmtController@verify');
+$router->delete('/admin/volunteers/{id}', 'Admin\\VolunteerMgmtController@destroy');
+$router->post('/admin/volunteers/{id}/ban', 'Admin\\VolunteerMgmtController@ban');
 
 // Event Management
 $router->get('/admin/events', 'Admin\\EventMgmtController@index');
+$router->get('/admin/events/create', 'Admin\\EventMgmtController@create');
 $router->post('/admin/events', 'Admin\\EventMgmtController@store');
+$router->get('/admin/events/{id}/edit', 'Admin\\EventMgmtController@edit');
+$router->put('/admin/events/{id}', 'Admin\\EventMgmtController@update');
+$router->delete('/admin/events/{id}', 'Admin\\EventMgmtController@destroy');
 
 // Reports
 $router->get('/admin/reports', 'Admin\\ReportController@index');
-$router->get('/admin/reports/{type}', 'Admin\\ReportController@show');
-$router->post('/admin/reports/{type}/export', 'Admin\\ReportController@export');
+$router->get('/admin/reports/export', 'Admin\\ReportController@export');
 
 // Settings
 $router->get('/admin/settings', 'Admin\\SettingsController@index');
@@ -120,6 +133,14 @@ $router->put('/admin/settings', 'Admin\\SettingsController@update');
 
 // Audit Log
 $router->get('/admin/audit', 'Admin\\AuditController@index');
+
+// Page CMS
+$router->get('/admin/cms', 'Admin\\PageCMSController@index');
+$router->get('/admin/cms/{id}/edit', 'Admin\\PageCMSController@edit');
+$router->put('/admin/cms/{id}', 'Admin\\PageCMSController@updatePage');
+$router->post('/admin/cms/{id}/sections', 'Admin\\PageCMSController@addSection');
+$router->put('/admin/cms/{id}/sections/{section_id}', 'Admin\\PageCMSController@updateSection');
+$router->delete('/admin/cms/{id}/sections/{section_id}', 'Admin\\PageCMSController@deleteSection');
 
 // ============================================
 // API ROUTES (API PREFIX)
@@ -155,6 +176,8 @@ $router->get('/api/v1/children/{id}', 'Api\\v1\\ChildApiController@show');
 $router->get('/api/v1/reports/impact', 'Api\\v1\\ReportApiController@impact');
 $router->get('/api/v1/reports/financial', 'Api\\v1\\ReportApiController@financial');
 $router->get('/api/v1/reports/programs', 'Api\\v1\\ReportApiController@programs');
+$router->get('/api/admin/stats', 'DashboardControllers\\AdminDashboardController@apiStats');
+$router->get('/api/admin/donations/{id}', 'Admin\\ReportController@apiDetail');
 
 // Webhooks
 $router->post('/api/v1/webhooks/payment', 'Api\\v1\\WebhookController@handlePayment');

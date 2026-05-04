@@ -1,0 +1,12 @@
+/vendor/
+.env
+/storage/cache/*
+/storage/logs/*
+/storage/uploads/*
+!/storage/cache/.gitignore
+!/storage/logs/.gitignore
+!/storage/uploads/.gitignore
+/public/assets/uploads/*
+!/public/assets/uploads/.gitignore
+.phpunit.result.cache
+/node_modules/

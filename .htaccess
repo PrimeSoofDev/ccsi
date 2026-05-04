@@ -1,0 +1,12 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /ccsi/
+
+    # Send all requests to public/index.php if they aren't real files/folders
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ public/index.php [L]
+
+    # Handle the root directory explicitly
+    RewriteRule ^$ public/index.php [L]
+</IfModule>

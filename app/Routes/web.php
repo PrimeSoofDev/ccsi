@@ -21,8 +21,8 @@ $router->get('/impact', 'PageControllers\\ImpactController@dashboard');
 
 // Get Involved
 $router->get('/get-involved/volunteer', 'PageControllers\\VolunteerController@index');
-$router->get('/get-involved/partnerships', 'PageControllers\\ProgramsController@partnerships');
-$router->get('/get-involved/advocacy', 'PageControllers\\ProgramsController@toolkit');
+$router->get('/get-involved/partnerships', 'PageControllers\\ProgramsController@partnershipPage');
+$router->get('/get-involved/advocacy', 'PageControllers\\ProgramsController@advocacy');
 
 // Donations
 $router->get('/donate', 'Donation\\DonationController@index');
@@ -127,8 +127,17 @@ $router->delete('/admin/events/{id}', 'Admin\\EventMgmtController@destroy');
 $router->get('/admin/reports', 'Admin\\ReportController@index');
 $router->get('/admin/reports/export', 'Admin\\ReportController@export');
 
+// Partner Management
+$router->get('/admin/partners', 'Admin\\PartnerMgmtController@index');
+$router->get('/admin/partners/create', 'Admin\\PartnerMgmtController@create');
+$router->post('/admin/partners', 'Admin\\PartnerMgmtController@store');
+$router->get('/admin/partners/{id}/edit', 'Admin\\PartnerMgmtController@edit');
+$router->post('/admin/partners/{id}', 'Admin\\PartnerMgmtController@update');
+$router->post('/admin/partners/{id}/delete', 'Admin\\PartnerMgmtController@destroy');
+
 // Settings
 $router->get('/admin/settings', 'Admin\\SettingsController@index');
+$router->post('/admin/settings', 'Admin\\SettingsController@update');
 $router->put('/admin/settings', 'Admin\\SettingsController@update');
 
 // Audit Log

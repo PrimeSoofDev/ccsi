@@ -92,6 +92,14 @@ class Request
     }
 
     /**
+     * Check if file exists and was uploaded successfully
+     */
+    public function hasFile(string $name): bool
+    {
+        return isset($this->files[$name]) && $this->files[$name]['error'] === UPLOAD_ERR_OK;
+    }
+
+    /**
      * Get IP address
      */
     public function ip(): string

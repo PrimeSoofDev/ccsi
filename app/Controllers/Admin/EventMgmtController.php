@@ -136,7 +136,7 @@ class EventMgmtController extends BaseController
      */
     private function uploadFile($file, $folder)
     {
-        $uploadDir = 'public/uploads/' . $folder;
+        $uploadDir = BASE_PATH . '/public/uploads/' . $folder;
         if (!is_dir($uploadDir)) {
             mkdir($uploadDir, 0777, true);
         }

@@ -1,8 +1,17 @@
     <!-- Admin Sidebar -->
     <aside class="w-72 bg-slate-900 text-white flex-shrink-0 hidden lg:flex flex-col shadow-2xl relative z-40 min-h-screen">
         <div class="p-8 pb-4">
-            <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Administration</p>
-            <h2 class="text-2xl font-black text-white">System Panel</h2>
+            <p class="text-slate-400 text-[10px] font-black uppercase tracking-[0.2em] mb-3 opacity-50">Administration</p>
+            <?php 
+                $tenant = \App\Models\Tenant::query()->first();
+                if ($tenant && $tenant->logo_url): 
+            ?>
+                <div class="flex items-center">
+                    <img src="<?php echo url($tenant->logo_url); ?>" alt="Logo" class="h-12 w-auto brightness-0 invert opacity-90">
+                </div>
+            <?php else: ?>
+                <h2 class="text-2xl font-black text-white tracking-tight italic">System Panel</h2>
+            <?php endif; ?>
         </div>
         
         <div class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
@@ -29,6 +38,11 @@
             <a href="<?php echo url('admin/events'); ?>" class="flex items-center space-x-4 px-5 py-4 <?php echo str_starts_with($current_path, 'admin/events') ? 'bg-rose-600 text-white shadow-lg shadow-rose-900/30' : 'text-slate-400 hover:text-white hover:bg-slate-800'; ?> rounded-2xl transition-all group">
                 <svg class="w-5 h-5 <?php echo !str_starts_with($current_path, 'admin/events') ? 'group-hover:text-rose-400 transition-colors' : ''; ?>" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 00-2 2z"></path></svg>
                 <span class="font-medium">Events</span>
+            </a>
+
+            <a href="<?php echo url('admin/partners'); ?>" class="flex items-center space-x-4 px-5 py-4 <?php echo str_starts_with($current_path, 'admin/partners') ? 'bg-rose-600 text-white shadow-lg shadow-rose-900/30' : 'text-slate-400 hover:text-white hover:bg-slate-800'; ?> rounded-2xl transition-all group">
+                <svg class="w-5 h-5 <?php echo !str_starts_with($current_path, 'admin/partners') ? 'group-hover:text-blue-400 transition-colors' : ''; ?>" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                <span class="font-medium">Manage Partners</span>
             </a>
             
             <a href="<?php echo url('admin/children'); ?>" class="flex items-center space-x-4 px-5 py-4 <?php echo str_starts_with($current_path, 'admin/children') ? 'bg-rose-600 text-white shadow-lg shadow-rose-900/30' : 'text-slate-400 hover:text-white hover:bg-slate-800'; ?> rounded-2xl transition-all group">
@@ -101,7 +115,7 @@
                     </div>
                     <div class="overflow-hidden">
                         <p class="text-sm font-bold text-white truncate"><?php echo $_SESSION['user_name'] ?? 'Admin'; ?></p>
-                        <a href="<?php echo url('dashboard/donor'); ?>" class="text-[10px] text-blue-400 hover:text-blue-300 font-bold uppercase tracking-wider">Switch to Donor</a>
+                        <p class="text-[10px] text-rose-500 font-black uppercase tracking-wider opacity-80">Platform Administrator</p>
                     </div>
                 </div>
                 

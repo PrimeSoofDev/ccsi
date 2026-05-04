@@ -1,9 +1,22 @@
+<?php 
+    $tenant = \App\Models\Tenant::query()->first();
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo $title ?? 'Crystal Care Support Initiative (CCSI)'; ?></title>
+    <title><?php echo $title ?? ($tenant->name ?? 'Crystal Care Support Initiative (CCSI)'); ?></title>
+    
+    <?php if ($tenant && $tenant->favicon_url): 
+        $favicon_ext = pathinfo($tenant->favicon_url, PATHINFO_EXTENSION);
+        $favicon_url = url($tenant->favicon_url) . '?v=' . time(); // Cache busting
+    ?>
+        <link rel="icon" type="image/<?php echo $favicon_ext; ?>" href="<?php echo $favicon_url; ?>">
+        <link rel="shortcut icon" type="image/<?php echo $favicon_ext; ?>" href="<?php echo $favicon_url; ?>">
+        <link rel="apple-touch-icon" href="<?php echo $favicon_url; ?>">
+    <?php endif; ?>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?php echo url('assets/css/app.css'); ?>">
@@ -52,8 +65,12 @@
             <div class="flex justify-between h-20">
                 <div class="flex items-center space-x-2">
                     <a href="<?php echo url('/'); ?>" class="flex items-center space-x-2">
-                        <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-xl">C</div>
-                        <span class="text-2xl font-bold tracking-tight transition-colors" :class="scrolled ? 'text-white' : 'text-slate-900'">CCSI</span>
+                        <?php if ($tenant && $tenant->logo_url): ?>
+                            <img src="<?php echo url($tenant->logo_url); ?>" alt="Logo" class="h-10 w-auto">
+                        <?php else: ?>
+                            <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-xl">C</div>
+                            <span class="text-2xl font-bold tracking-tight transition-colors" :class="scrolled ? 'text-white' : 'text-slate-900'"><?php echo $tenant->name ?? 'CCSI'; ?></span>
+                        <?php endif; ?>
                     </a>
                 </div>
                 

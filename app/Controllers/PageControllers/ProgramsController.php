@@ -7,9 +7,6 @@ use App\Models\Program;
 
 class ProgramsController extends BaseController
 {
-    /**
-     * Show all programs from database
-     */
     public function index($request, $params)
     {
         $programs = Program::query()
@@ -22,9 +19,6 @@ class ProgramsController extends BaseController
         ]);
     }
 
-    /**
-     * Show single program details
-     */
     public function show($request, $params)
     {
         $slug = $params['slug'];
@@ -37,6 +31,20 @@ class ProgramsController extends BaseController
         return $this->view('pages.program-detail', [
             'title' => $program->name . ' | CCSI',
             'program' => $program
+        ]);
+    }
+
+    public function partnershipPage($request, $params)
+    {
+        return $this->view('pages.partnerships', [
+            'title' => 'Partnerships | CCSI'
+        ]);
+    }
+
+    public function advocacy($request, $params)
+    {
+        return $this->view('pages.toolkit', [
+            'title' => 'Advocacy Toolkit | CCSI'
         ]);
     }
 }

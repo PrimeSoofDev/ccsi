@@ -13,6 +13,7 @@
 
     <!-- Featured Story -->
     <section class="py-24 bg-white relative -mt-12 z-10 max-w-6xl mx-auto px-4">
+        <?php if ($featured_story): ?>
         <div class="bg-white rounded-[3rem] shadow-2xl overflow-hidden border border-slate-100 flex flex-col lg:flex-row">
             <div class="lg:w-1/2 h-96 lg:h-auto">
                 <img src="<?php echo $featured_story['image']; ?>" alt="Featured" class="w-full h-full object-cover">
@@ -29,6 +30,13 @@
                 </div>
             </div>
         </div>
+        <?php else: ?>
+        <div class="text-center py-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
+            <svg class="w-16 h-16 mx-auto mb-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9.5a2.5 2.5 0 00-2.5-2.5H15"></path></svg>
+            <h2 class="text-2xl font-bold text-slate-400">No stories published yet</h2>
+            <p class="text-slate-400 mt-2">Check back soon for updates from our field teams.</p>
+        </div>
+        <?php endif; ?>
     </section>
 
     <!-- Archive & Filters -->

@@ -9,71 +9,74 @@ include VIEWS_PATH . '/partials/header.php';
 
     <!-- Main Content Area -->
     <main class="flex-1 p-6 md:p-8 overflow-y-auto bg-slate-50/50">
-        <div class="max-w-7xl mx-auto">
-            <!-- Header Section -->
-            <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
-                <div>
-                    <h1 class="text-3xl font-black text-slate-900 tracking-tight mb-1">System Settings</h1>
-                    <p class="text-slate-500 font-medium text-sm">Configure platform-wide variables, contact information, and security defaults.</p>
-                </div>
-                <div class="flex items-center space-x-3">
-                    <button form="settingsForm" type="submit" class="bg-blue-600 px-6 py-2.5 rounded-xl font-bold text-white shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all flex items-center space-x-2 text-sm whitespace-nowrap">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                        <span>Save Changes</span>
-                    </button>
-                </div>
+        <div class="max-w-4xl mx-auto">
+            <!-- Header -->
+            <div class="mb-10">
+                <h1 class="text-3xl font-black text-slate-900 tracking-tight mb-2">System Settings</h1>
+                <p class="text-slate-500 font-medium">Configure your platform branding and global configurations.</p>
             </div>
 
-            <!-- Settings Form -->
-            <form id="settingsForm" action="<?php echo url('admin/settings'); ?>" method="POST" class="space-y-8">
-                <input type="hidden" name="_method" value="PUT">
-                
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    <div class="lg:col-span-1">
-                        <h3 class="text-lg font-bold text-slate-900 mb-1">General Configuration</h3>
-                        <p class="text-sm text-slate-500">Core settings that affect the entire platform visibility and branding.</p>
-                    </div>
-                    <div class="lg:col-span-2 space-y-6 bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">
-                        <div class="space-y-2">
-                            <label class="text-sm font-bold text-slate-700">Platform Name</label>
-                            <input type="text" name="site_name" value="Crystal Care Support Initiative" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+            <div class="grid grid-cols-1 gap-8">
+                <!-- Branding Card -->
+                <div class="bg-white rounded-[2.5rem] p-10 shadow-sm border border-slate-100">
+                    <div class="flex items-center space-x-4 mb-10">
+                        <div class="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                         </div>
-                        <div class="space-y-2">
-                            <label class="text-sm font-bold text-slate-700">Support Email</label>
-                            <input type="email" name="contact_email" value="support@ccsi.org" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                        <div>
+                            <h2 class="text-xl font-black text-slate-900">Platform Branding</h2>
+                            <p class="text-sm font-bold text-slate-400">Update your organization's visual identity.</p>
                         </div>
                     </div>
-                </div>
 
-                <hr class="border-slate-100">
-
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    <div class="lg:col-span-1">
-                        <h3 class="text-lg font-bold text-slate-900 mb-1">Payment Defaults</h3>
-                        <p class="text-sm text-slate-500">Default currency and transaction handling settings.</p>
-                    </div>
-                    <div class="lg:col-span-2 space-y-6 bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">
-                        <div class="grid grid-cols-2 gap-4">
-                            <div class="space-y-2">
-                                <label class="text-sm font-bold text-slate-700">Primary Currency</label>
-                                <select name="currency" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
-                                    <option value="NGN" selected>Nigerian Naira (₦)</option>
-                                    <option value="USD">US Dollar ($)</option>
-                                    <option value="GBP">British Pound (£)</option>
-                                </select>
+                    <form action="<?php echo url('admin/settings'); ?>" method="POST" enctype="multipart/form-data" class="space-y-10">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                            <!-- Logo Upload -->
+                            <div class="space-y-4">
+                                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Platform Logo</label>
+                                <div class="relative group">
+                                    <div class="w-full h-40 rounded-3xl bg-slate-50 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center overflow-hidden transition-all group-hover:border-blue-400">
+                                        <?php if ($tenant && $tenant->logo_url): ?>
+                                            <img src="<?php echo url($tenant->logo_url); ?>" class="w-full h-full object-contain p-4">
+                                        <?php else: ?>
+                                            <svg class="w-10 h-10 text-slate-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                            <span class="text-xs font-bold text-slate-400">Upload SVG or PNG</span>
+                                        <?php endif; ?>
+                                        <input type="file" name="logo" class="absolute inset-0 opacity-0 cursor-pointer">
+                                    </div>
+                                    <p class="text-[10px] text-slate-400 mt-2 italic text-center">Recommended size: 512x128px</p>
+                                </div>
                             </div>
-                            <div class="space-y-2">
-                                <label class="text-sm font-bold text-slate-700">Maintenance Mode</label>
-                                <select name="maintenance_mode" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
-                                    <option value="0" selected>Disabled (Live)</option>
-                                    <option value="1">Enabled (Down for Maintenance)</option>
-                                </select>
+
+                            <!-- Favicon Upload -->
+                            <div class="space-y-4">
+                                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Favicon (Browser Icon)</label>
+                                <div class="relative group">
+                                    <div class="w-full h-40 rounded-3xl bg-slate-50 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center overflow-hidden transition-all group-hover:border-blue-400">
+                                        <?php if ($tenant && $tenant->favicon_url): ?>
+                                            <img src="<?php echo url($tenant->favicon_url); ?>" class="w-16 h-16 object-contain shadow-sm rounded-lg">
+                                        <?php else: ?>
+                                            <svg class="w-10 h-10 text-slate-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+                                            <span class="text-xs font-bold text-slate-400">Upload ICO or PNG</span>
+                                        <?php endif; ?>
+                                        <input type="file" name="favicon" class="absolute inset-0 opacity-0 cursor-pointer">
+                                    </div>
+                                    <p class="text-[10px] text-slate-400 mt-2 italic text-center">Recommended size: 32x32px or 64x64px</p>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </form>
 
+                        <div class="space-y-4">
+                            <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Organization Name</label>
+                            <input type="text" name="name" value="<?php echo htmlspecialchars($tenant->name ?? 'Crystal Care Support Initiative'); ?>" class="w-full px-6 py-4 rounded-2xl bg-slate-50 border-none focus:ring-2 focus:ring-blue-500 font-bold text-slate-900">
+                        </div>
+
+                        <div class="pt-6 border-t border-slate-50">
+                            <button type="submit" class="w-full bg-slate-900 text-white py-5 rounded-2xl font-black text-sm uppercase tracking-[0.2em] hover:bg-blue-600 transition-all shadow-xl shadow-slate-200">Save System Settings</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
     </main>
 </div>

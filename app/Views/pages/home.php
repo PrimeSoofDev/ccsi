@@ -62,6 +62,55 @@
         </div>
     </div>
 
+    <!-- Partners Logo Slider -->
+    <section class="py-24 bg-white border-y border-slate-50 overflow-hidden relative">
+        <div class="max-w-7xl mx-auto px-4 mb-12 text-center">
+            <p class="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em] mb-4">Strategic Global Alliances</p>
+            <div class="h-1 w-12 bg-blue-600 mx-auto rounded-full opacity-20"></div>
+        </div>
+        
+        <div class="relative flex items-center">
+            <!-- Left Fade -->
+            <div class="absolute inset-y-0 left-0 w-40 bg-gradient-to-r from-white via-white/80 to-transparent z-10 pointer-events-none"></div>
+            <!-- Right Fade -->
+            <div class="absolute inset-y-0 right-0 w-40 bg-gradient-to-l from-white via-white/80 to-transparent z-10 pointer-events-none"></div>
+
+            <div class="flex animate-infinite-slider whitespace-nowrap items-center py-4">
+                <!-- First Set -->
+                <?php foreach ($partners as $partner): ?>
+                    <div class="inline-flex items-center justify-center mx-12 grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-700 min-w-[150px] h-20 bg-slate-50/20 rounded-2xl px-6">
+                        <img src="<?php echo str_starts_with($partner->logo_url, 'http') ? $partner->logo_url : url($partner->logo_url); ?>" 
+                             alt="<?php echo $partner->name; ?>" 
+                             class="h-8 md:h-10 w-full object-contain">
+                    </div>
+                <?php endforeach; ?>
+                <!-- Second Set (Duplicate for seamless loop) -->
+                <?php foreach ($partners as $partner): ?>
+                    <div class="inline-flex items-center justify-center mx-12 grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-700 min-w-[150px] h-20 bg-slate-50/20 rounded-2xl px-6">
+                        <img src="<?php echo str_starts_with($partner->logo_url, 'http') ? $partner->logo_url : url($partner->logo_url); ?>" 
+                             alt="<?php echo $partner->name; ?>" 
+                             class="h-8 md:h-10 w-full object-contain">
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        @keyframes infinite-slider {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-infinite-slider {
+            display: flex;
+            width: max-content;
+            animation: infinite-slider 40s linear infinite;
+        }
+        .animate-infinite-slider:hover {
+            animation-play-state: paused;
+        }
+    </style>
+
     <!-- Active Campaign Progress -->
     <section class="py-24 bg-white overflow-hidden">
         <div class="max-w-7xl mx-auto px-4">

@@ -21,6 +21,11 @@ if (!function_exists('url')) {
      * Helper to generate a URL
      */
     function url($path = '') {
+        // If it's already an external URL, return it as is
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+
         $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http';
         $host = $_SERVER['HTTP_HOST'];
         

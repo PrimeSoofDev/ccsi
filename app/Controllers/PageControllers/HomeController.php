@@ -7,6 +7,7 @@ use App\Models\Donation;
 use App\Models\Blog;
 use App\Models\Volunteer;
 use App\Models\Child;
+use App\Models\Partner;
 
 class HomeController extends BaseController
 {
@@ -30,7 +31,13 @@ class HomeController extends BaseController
             ->limit(2)
             ->get();
 
-        // 3. Prepare Stats Array
+        // 3. Fetch partners for the slider
+        $partners = Partner::query()
+            ->where('is_active', 1)
+            ->orderBy('sort_order', 'ASC')
+            ->get();
+
+        // 4. Prepare Stats Array
         $stats = [
             ['label' => 'Total Impact', 'value' => $totalDonations, 'suffix' => ' NGN', 'color' => 'blue'],
             ['label' => 'Communities', 'value' => $totalCommunities, 'suffix' => '', 'color' => 'green'],
@@ -42,6 +49,7 @@ class HomeController extends BaseController
             'title' => 'Restore Hope | Crystal Care Support Initiative',
             'stats' => $stats,
             'latest_stories' => $latestStories,
+            'partners' => $partners,
             'active_campaign' => [
                 'title' => '2026 Literacy Drive',
                 'goal' => 5000000,
